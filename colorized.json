@@ -1,0 +1,295 @@
+{
+  "input": {
+    "workflow": {
+      "1": {
+        "inputs": {
+          "ckpt_name": "RealVisXL_V4.0.safetensors"
+        },
+        "class_type": "CheckpointLoaderSimple",
+        "_meta": {
+          "title": "Load Checkpoint"
+        }
+      },
+      "2": {
+        "inputs": {
+          "text": "a realistic colorized photograph, vivid natural colors, well-balanced contrast, detailed skin tones, sharp focus\n",
+          "clip": [
+            "1",
+            1
+          ]
+        },
+        "class_type": "CLIPTextEncode",
+        "_meta": {
+          "title": "Positive"
+        }
+      },
+      "3": {
+        "inputs": {
+          "text": "black and white photo, grain, blur CGI, unreal, airbrushed, digital, sepia",
+          "clip": [
+            "1",
+            1
+          ]
+        },
+        "class_type": "CLIPTextEncode",
+        "_meta": {
+          "title": "Negative"
+        }
+      },
+      "6": {
+        "inputs": {
+          "strength": 0.5,
+          "start_percent": 0,
+          "end_percent": 1,
+          "positive": [
+            "2",
+            0
+          ],
+          "negative": [
+            "3",
+            0
+          ],
+          "control_net": [
+            "7",
+            0
+          ],
+          "image": [
+            "10",
+            0
+          ]
+        },
+        "class_type": "ControlNetApplyAdvanced",
+        "_meta": {
+          "title": "Apply ControlNet"
+        }
+      },
+      "7": {
+        "inputs": {
+          "control_net_name": "diffusion_pytorch_model.fp16.safetensors"
+        },
+        "class_type": "ControlNetLoader",
+        "_meta": {
+          "title": "Load ControlNet Model"
+        }
+      },
+      "8": {
+        "inputs": {
+          "strength": 1,
+          "start_percent": 0,
+          "end_percent": 1,
+          "positive": [
+            "6",
+            0
+          ],
+          "negative": [
+            "6",
+            1
+          ],
+          "control_net": [
+            "9",
+            0
+          ],
+          "image": [
+            "12",
+            0
+          ],
+          "vae": [
+            "1",
+            2
+          ]
+        },
+        "class_type": "ControlNetApplyAdvanced",
+        "_meta": {
+          "title": "Apply ControlNet"
+        }
+      },
+      "9": {
+        "inputs": {
+          "control_net_name": "control-lora-recolor-rank256.safetensors"
+        },
+        "class_type": "ControlNetLoader",
+        "_meta": {
+          "title": "Load ControlNet Model"
+        }
+      },
+      "10": {
+        "inputs": {
+          "preprocessor": "LineArtPreprocessor",
+          "resolution": 512,
+          "image": [
+            "12",
+            0
+          ]
+        },
+        "class_type": "AIO_Preprocessor",
+        "_meta": {
+          "title": "AIO Aux Preprocessor"
+        }
+      },
+      "12": {
+        "inputs": {
+          "width": 1000,
+          "height": 800,
+          "upscale_method": "nearest-exact",
+          "keep_proportion": true,
+          "divisible_by": 2,
+          "crop": 0,
+          "image": [
+            "34",
+            0
+          ],
+          "get_image_size": [
+            "34",
+            0
+          ]
+        },
+        "class_type": "ImageResizeKJ",
+        "_meta": {
+          "title": "Resize Image (deprecated)"
+        }
+      },
+      "14": {
+        "inputs": {
+          "width": [
+            "12",
+            1
+          ],
+          "height": [
+            "12",
+            2
+          ],
+          "batch_size": 1
+        },
+        "class_type": "EmptyLatentImage",
+        "_meta": {
+          "title": "Empty Latent Image"
+        }
+      },
+      "15": {
+        "inputs": {
+          "seed": 894774548546847,
+          "steps": 5,
+          "cfg": 2,
+          "sampler_name": "dpmpp_2m",
+          "scheduler": "karras",
+          "denoise": 1,
+          "model": [
+            "1",
+            0
+          ],
+          "positive": [
+            "8",
+            0
+          ],
+          "negative": [
+            "8",
+            1
+          ],
+          "latent_image": [
+            "14",
+            0
+          ]
+        },
+        "class_type": "KSampler",
+        "_meta": {
+          "title": "KSampler"
+        }
+      },
+      "16": {
+        "inputs": {
+          "samples": [
+            "15",
+            0
+          ],
+          "vae": [
+            "1",
+            2
+          ]
+        },
+        "class_type": "VAEDecode",
+        "_meta": {
+          "title": "VAE Decode"
+        }
+      },
+      "22": {
+        "inputs": {
+          "model_name": "RealESRGAN_x4.pth"
+        },
+        "class_type": "UpscaleModelLoader",
+        "_meta": {
+          "title": "Load Upscale Model"
+        }
+      },
+      "24": {
+        "inputs": {
+          "upscale_method": "nearest-exact",
+          "scale_by": 1,
+          "image": [
+            "26",
+            0
+          ]
+        },
+        "class_type": "ImageScaleBy",
+        "_meta": {
+          "title": "Upscale Image By"
+        }
+      },
+      "26": {
+        "inputs": {
+          "upscale_model": [
+            "22",
+            0
+          ],
+          "image": [
+            "16",
+            0
+          ]
+        },
+        "class_type": "ImageUpscaleWithModel",
+        "_meta": {
+          "title": "Upscale Image (using Model)"
+        }
+      },
+      "30": {
+        "inputs": {
+          "blend_factor": 0.8,
+          "blend_mode": "multiply",
+          "image1": [
+            "24",
+            0
+          ],
+          "image2": [
+            "12",
+            0
+          ]
+        },
+        "class_type": "ImageBlend",
+        "_meta": {
+          "title": "Image Blend"
+        }
+      },
+      "33": {
+        "inputs": {
+          "filename_prefix": "ComfyUI",
+          "images": [
+            "30",
+            0
+          ]
+        },
+        "class_type": "SaveImage",
+        "_meta": {
+          "title": "Save Image"
+        }
+      },
+      "34": {
+        "inputs": {
+          "url_or_path": "https://i.postimg.cc/bwMcy6nr/Female-T-Shirt-Model-7.jpg"
+        },
+        "class_type": "LoadImageFromUrlOrPath",
+        "_meta": {
+          "title": "LoadImageFromUrlOrPath"
+        }
+      }
+    }
+  }
+}
